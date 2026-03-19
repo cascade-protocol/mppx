@@ -29,7 +29,7 @@ import {
   VerificationFailedError,
 } from '../../Errors.js'
 import type { Challenge, Credential } from '../../index.js'
-import type { LooseOmit } from '../../internal/types.js'
+import type { LooseOmit, NoExtraKeys } from '../../internal/types.js'
 import * as Method from '../../Method.js'
 import * as Store from '../../Store.js'
 import * as Client from '../../viem/Client.js'
@@ -81,6 +81,14 @@ type SessionMethodDetails = {
  * })
  * ```
  */
+export function session<const parameters extends session.Parameters>(
+  p?: NoExtraKeys<parameters, session.Parameters>,
+): Method.Server<
+  typeof Methods.session,
+  session.DeriveDefaults<parameters>,
+  parameters['sse'] extends false | undefined ? undefined : Transport.Sse
+>
+/** @internal */
 export function session<const parameters extends session.Parameters>(p?: parameters) {
   const parameters = p as parameters
   const {
